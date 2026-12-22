@@ -1,0 +1,59 @@
+schema_version: 1
+
+context:
+  name: wisper
+  version: "2.0.1"
+  ruby_min: "3.3"
+
+package:
+  name: rb-wisper
+  version: ${{ version }}
+
+source:
+  url: https://rubygems.org/downloads/${{ name }}-${{ version }}.gem
+  sha256: ce17bc5c3a166f241a2e6613848b025c8146fce2defba505920c1d1f3f88fae6
+
+build:
+  number: 3
+  noarch: generic
+  script:
+    - gem install -N -l -V --norc --ignore-dependencies -n $PREFIX/bin ${{ name }}-${{ version }}.gem
+    - gem unpack ${{ name }}-${{ version }}.gem
+
+requirements:
+  host:
+    - ruby ${{ ruby_min }}.*
+  run:
+    - ruby >=${{ ruby_min }}
+
+tests:
+  - package_contents:
+      files:
+        - share/rubygems/gems/${{ name }}-${{ version }}/lib/wisper.rb
+        - bin/console
+        - bin/setup
+        - share/rubygems/specifications/${{ name }}-${{ version }}.gemspec
+  - script:
+      - ruby -r wisper -e 'exit 0'
+    requirements:
+      run:
+        - ruby ${{ ruby_min }}.*
+  - script:
+      - ruby -r wisper -e 'exit 0'
+    requirements:
+      run:
+        - ruby 4.0.*
+
+about:
+  homepage: https://rubygems.org/gems/wisper
+  license: MIT
+  license_file: LICENSE
+  summary: A micro library providing objects with Publish-Subscribe capabilities. Both synchronous (in-process) and asynchronous (out-of-process) subscriptions are supported.
+  documentation: https://www.rubydoc.info/gems/wisper
+  repository: https://github.com/krisleech/wisper/
+
+extra:
+  recipe-maintainers:
+    - mxr-conda
+    - sodre
+    - conda-forge/ruby
